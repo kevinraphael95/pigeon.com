@@ -340,29 +340,13 @@ function stageChoiceFinal() {
 }
 
 /* ================================================================
-   STAGE FINAL — Dispatch vers une des 5 fins
+   STAGE FINAL — Ouvre toujours le site pigeon après max 3 captchas
 ================================================================ */
 function stageFinal() {
   memory.lastTrust = state.trust;
   saveSession(_computeEndingKey());
   setProgress(TOTAL_STAGES);
-
-  const p = getPhase();
-
-  /* Fin 1 — Collapse / desperate */
-  if (p >= 4) return finalDesperate();
-
-  /* Fin 2 — Obsessed / pigeon refusé */
-  if (p >= 3) return finalObsessed();
-
-  /* Fin 3 — Peur / résistance */
-  if (state.fear >= 4) return finalFear();
-
-  /* Fin 4 — Trusted / complice */
-  if (state.trust >= 7) return finalPigeon();
-
-  /* Fin 5 — Neutre */
-  finalNeutral();
+  unlockSite();   /* ← force l'ouverture du site, quelle que soit la phase */
 }
 
 function _computeEndingKey() {
