@@ -1,5 +1,5 @@
 /* ================================================================
-   MAIN.JS — Flux : VERA pilote, 1 ou 2 captchas, le reste narration
+   MAIN.JS — Flux : max 3 captchas, puis le pigeon
 ================================================================ */
 
 /* Une visite de plus */
@@ -15,14 +15,11 @@ state.returning = store.visits > 1;
 const plan = planTests();          // ex. ['grid', 'math']
 state.gridTypes = pickGridTypes(); // 2 types de grille au hasard
 
-/* ---- Séquence VERA : checkbox + narration + tests tirés + narration ---- */
+/* ---- Séquence : checkbox + 1 ou 2 tests tirés + fin ---- */
 STAGE_SEQUENCE = [
-  stageCheckbox,      // toujours : "je ne suis pas un robot"
-  stageDialog1,       // narration processing
-  stageChoice1,       // choix expérience
+  stageCheckbox,      // 1er captcha : "je ne suis pas un robot"
 ];
 
-/* Ajoute seulement les tests tirés (1 ou 2) */
 plan.forEach(id => {
   if (id === 'grid')     STAGE_SEQUENCE.push(() => stageGrid1());
   if (id === 'text')     STAGE_SEQUENCE.push(stageCaptchaText);
@@ -32,14 +29,8 @@ plan.forEach(id => {
   if (id === 'checkbox') { /* déjà fait au début */ }
 });
 
-/* Narration après les tests */
-STAGE_SEQUENCE.push(
-  stageDialog2,
-  stageChoice2,
-  stageDialog3,
-  stageGridEmotional,
-  stageChoiceFinal
-);
+/* Fin directe : après les tests, on ouvre le site pigeon */
+STAGE_SEQUENCE.push(stageFinal);
 
 TOTAL_STAGES = STAGE_SEQUENCE.length;
 
