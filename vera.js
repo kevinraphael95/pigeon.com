@@ -13,6 +13,7 @@ const state = {
   bond: 0,
   answered: 0,
   captchaTypes: [],
+  gridTypes: [],
   stage: 0,
 };
 
@@ -252,10 +253,14 @@ function createChoices(body, choices, onPick) {
   });
 }
 
+/* ---- Tirage des types de grille ---- */
+function pickGridTypes() {
+  const types = Object.keys(GRID_POOLS);
+  return [rand(types), rand(types)];
+}
+
 /* ---- Adaptation des tests moteur -> API VERA ---- */
 function createGrid(body, type, emotional, onDone) {
-  /* Pour l’instant on délègue au testGrid du moteur.
-     'emotional' est un flag narratif : on l’ignore côté données. */
   const wrap = el('div');
   body.appendChild(wrap);
   testGrid(wrap, () => onDone());
