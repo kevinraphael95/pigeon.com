@@ -250,3 +250,58 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+
+/* ================================================================
+   VERA — compléments
+================================================================ */
+.typed-line {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.typed-line > div { margin-bottom: 2px; }
+
+.spinner {
+  width: 28px; height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.audio-box {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: #fafaf8;
+  margin-bottom: 14px;
+  transition: border-color 0.2s;
+}
+.audio-box:hover { border-color: var(--accent); }
+.audio-icon { font-size: 22px; }
+.audio-text { font-size: 13px; color: var(--text2); line-height: 1.4; }
+
+.final-icon {
+  font-size: 36px;
+  text-align: center;
+  margin: 10px 0 8px;
+}
+.final-title {
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+  color: var(--text);
+}
+.final-sub {
+  font-size: 13px;
+  color: var(--text2);
+  text-align: center;
+  margin-top: 6px;
+  line-height: 1.5;
+}
