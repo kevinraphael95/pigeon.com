@@ -1,5 +1,5 @@
 /* ================================================================
-   MAIN.JS — Flux : VERA pilote, le moteur exécute les captchas
+   MAIN.JS — Flux : VERA pilote, 1 ou 2 captchas, le reste narration
 ================================================================ */
 
 /* Une visite de plus */
@@ -11,26 +11,35 @@ saveStore();
 /* Retour ? */
 state.returning = store.visits > 1;
 
-/* Types de captcha tirés par le moteur */
-state.captchaTypes = planTests();
+/* ---- Tirage : 1 ou 2 tests captcha ---- */
+const plan = planTests();          // ex. ['grid', 'math']
+state.gridTypes = pickGridTypes(); // 2 types de grille au hasard
 
-/* Séquence des stages VERA */
+/* ---- Séquence VERA : checkbox + narration + tests tirés + narration ---- */
 STAGE_SEQUENCE = [
-  stageCheckbox,
-  () => stageGrid1(),
-  stageCaptchaText,
-  stageDialog1,
-  stageChoice1,
-  () => stageGrid2(),
-  stageSlider,
+  stageCheckbox,      // toujours : "je ne suis pas un robot"
+  stageDialog1,       // narration processing
+  stageChoice1,       // choix expérience
+];
+
+/* Ajoute seulement les tests tirés (1 ou 2) */
+plan.forEach(id => {
+  if (id === 'grid')     STAGE_SEQUENCE.push(() => stageGrid1());
+  if (id === 'text')     STAGE_SEQUENCE.push(stageCaptchaText);
+  if (id === 'slider')   STAGE_SEQUENCE.push(stageSlider);
+  if (id === 'math')     STAGE_SEQUENCE.push(stageMath);
+  if (id === 'words')    STAGE_SEQUENCE.push(stageWordOrder);
+  if (id === 'checkbox') { /* déjà fait au début */ }
+});
+
+/* Narration après les tests */
+STAGE_SEQUENCE.push(
   stageDialog2,
-  stageMath,
-  stageTyping1,
-  stageWordOrder,
   stageChoice2,
   stageDialog3,
   stageGridEmotional,
-];
+  stageChoiceFinal
+);
 
 TOTAL_STAGES = STAGE_SEQUENCE.length;
 
@@ -44,7 +53,7 @@ setInterval(() => {
   });
 }, 250);
 
-/* ---- Déblocage du site (appelé par stageFinal -> finalPigeon) ---- */
+/* ---- Déblocage du site ---- */
 function unlockSite() {
   $('site').classList.add('unlocked');
   $('gate').classList.add('closing');
