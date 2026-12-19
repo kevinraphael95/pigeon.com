@@ -1,13 +1,9 @@
 /* ================================================================
-   ENGINE.JS — Mémoire, chrono, utilitaires, tests captcha
+   ENGINE.JS — Mémoire, chrono, utilitaires, 6 tests captcha
+   (identique à ton fichier + exports réutilisables par VERA)
 ================================================================ */
 
-/* ================================================================
-   MÉMOIRE (localStorage)
-   totalMs : temps total passé à regarder le pigeon (toutes visites)
-   tests   : nombre de fois où chaque test a été réussi
-   history : dernières visites { t: timestamp, tests: [libellés] }
-================================================================ */
+/* ---- Mémoire ---- */
 const STORE_KEY = 'pigeon_site_v1';
 
 function loadStore() {
@@ -21,13 +17,10 @@ function loadStore() {
       history:   s.history   || [],
       firstSeen: s.firstSeen || base.firstSeen,
     };
-  } catch (e) {
-    return base;
-  }
+  } catch (e) { return base; }
 }
 
 const store = loadStore();
-
 let _blockSave = false;
 
 function saveStore() {
@@ -36,13 +29,11 @@ function saveStore() {
 }
 
 function resetStore() {
-  _blockSave = true;   /* empêche pagehide / le chrono de réécrire la mémoire */
+  _blockSave = true;
   try { localStorage.removeItem(STORE_KEY); } catch (e) {}
 }
 
-/* ================================================================
-   UTILITAIRES
-================================================================ */
+/* ---- Utilitaires ---- */
 function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 function shuffle(arr) {
@@ -72,15 +63,7 @@ function fmtDuration(ms) {
   return `${r} s`;
 }
 
-function fmtDate(ts) {
-  return new Date(ts).toLocaleString('fr-FR', {
-    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-  });
-}
-
-/* ================================================================
-   CHRONO — ne compte que si la photo est affichée ET l'onglet visible
-================================================================ */
+/* ---- Chrono ---- */
 let _viewing  = false;
 let _last     = null;
 let _lastSave = 0;
@@ -92,13 +75,9 @@ function tickTimer(onTick) {
   const now = Date.now();
   if (_viewing && !document.hidden && _last !== null) {
     const d = now - _last;
-    if (d < 2000) {            /* ignore les gros sauts (veille, onglet gelé) */
-      store.totalMs += d;
-      sessionMs     += d;
-    }
+    if (d < 2000) { store.totalMs += d; sessionMs += d; }
   }
   _last = (_viewing && !document.hidden) ? now : null;
-
   if (now - _lastSave > 1000) { saveStore(); _lastSave = now; }
   if (onTick) onTick();
 }
@@ -109,30 +88,22 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', saveStore);
 
-/* ================================================================
-   TIRAGE DES TESTS
-   1 ou 2 tests (jamais plus), sans doublon.
-   Les tests les moins souvent faits ont plus de chances de sortir.
-================================================================ */
+/* ---- Tirage des tests ---- */
 function planTests() {
   const n = Math.random() < 0.5 ? 1 : 2;
   const pool = Object.keys(TESTS);
   const chosen = [];
-
   while (chosen.length < n && pool.length) {
     const weights = pool.map(id => 1 / (1 + (store.tests[id] || 0)));
     const total   = weights.reduce((a, b) => a + b, 0);
-    let r = Math.random() * total;
-    let idx = 0;
+    let r = Math.random() * total, idx = 0;
     while (idx < pool.length - 1 && r > weights[idx]) { r -= weights[idx]; idx++; }
     chosen.push(pool.splice(idx, 1)[0]);
   }
   return chosen;
 }
 
-/* ================================================================
-   TESTS — chaque test : run(box, done). done(détail?) = réussi.
-================================================================ */
+/* ---- Helpers de test ---- */
 function markSuccess(btn, done, detail) {
   btn.textContent = '✓ Vérifié';
   btn.style.background = '#16a34a';
@@ -151,14 +122,13 @@ function flashWarn(w) {
   setTimeout(() => { w.style.display = 'none'; }, 2500);
 }
 
-/* ---- Case à cocher ---- */
+/* ---- 1. Checkbox ---- */
 function testCheckbox(box, done) {
   const row = el('div', 'check-row');
   const cb  = el('div', 'checkbox');
   row.append(cb, el('div', 'check-label', 'Je ne suis pas un robot'));
   box.appendChild(row);
   box.appendChild(el('div', 'note', 'Votre timing de clic sera analysé.'));
-
   row.onclick = () => {
     cb.classList.add('checked');
     row.style.pointerEvents = 'none';
@@ -166,12 +136,11 @@ function testCheckbox(box, done) {
   };
 }
 
-/* ---- Grille d'images ---- */
+/* ---- 2. Grille ---- */
 function testGrid(box, done) {
   const type = rand(Object.keys(GRID_POOLS));
   const data = rand(GRID_POOLS[type]);
   const info = GRID_LABELS[type];
-
   box.appendChild(el('div', 'grid-instruction', info.q));
 
   const order    = shuffle([...data.items.keys()]);
@@ -200,19 +169,17 @@ function testGrid(box, done) {
   box.appendChild(btn);
 }
 
-/* ---- Texte déformé (canvas) ---- */
+/* ---- 3. Texte déformé ---- */
 function testText(box, done) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
   for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-
   box.appendChild(el('div', 'grid-instruction', 'Tapez le texte affiché ci-dessous'));
 
   const canvas = document.createElement('canvas');
   canvas.width = 220; canvas.height = 60;
   canvas.className = 'text-canvas';
   const ctx = canvas.getContext('2d');
-
   for (let i = 0; i < 400; i++) {
     ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.08})`;
     ctx.fillRect(Math.random() * 220, Math.random() * 60, 1, 1);
@@ -222,11 +189,7 @@ function testText(box, done) {
     ctx.lineWidth = Math.random() * 1.5 + 0.5;
     ctx.beginPath();
     ctx.moveTo(Math.random() * 220, Math.random() * 60);
-    ctx.bezierCurveTo(
-      Math.random() * 220, Math.random() * 60,
-      Math.random() * 220, Math.random() * 60,
-      Math.random() * 220, Math.random() * 60
-    );
+    ctx.bezierCurveTo(Math.random() * 220, Math.random() * 60, Math.random() * 220, Math.random() * 60, Math.random() * 220, Math.random() * 60);
     ctx.stroke();
   }
   code.split('').forEach((ch, i) => {
@@ -246,31 +209,24 @@ function testText(box, done) {
   box.appendChild(refresh);
 
   const inp = el('input', 'text-input');
-  inp.type = 'text';
-  inp.placeholder = 'Entrez le texte ci-dessus...';
-  inp.maxLength = 6;
-  inp.autocomplete = 'off';
+  inp.type = 'text'; inp.placeholder = 'Entrez le texte ci-dessus...';
+  inp.maxLength = 6; inp.autocomplete = 'off';
   inp.style.textTransform = 'uppercase';
   box.appendChild(inp);
 
   const warn = makeWarn(box);
   const btn  = el('button', 'btn-verify', 'Vérifier');
   btn.onclick = () => {
-    if (inp.value.toUpperCase().replace(/\s/g, '') === code) {
-      markSuccess(btn, done);
-    } else {
-      flashWarn(warn);
-      inp.value = '';
-    }
+    if (inp.value.toUpperCase().replace(/\s/g, '') === code) markSuccess(btn, done);
+    else { flashWarn(warn); inp.value = ''; }
   };
   box.appendChild(btn);
 }
 
-/* ---- Curseur ---- */
+/* ---- 4. Curseur ---- */
 function testSlider(box, done) {
-  const target    = Math.floor(Math.random() * 60) + 20;   /* 20–80 % */
+  const target = Math.floor(Math.random() * 60) + 20;
   const tolerance = 8;
-
   box.appendChild(el('div', 'grid-instruction', `Déplacez le curseur vers ${target}%`));
 
   const track  = el('div', 'slider-track');
@@ -278,32 +234,24 @@ function testSlider(box, done) {
   const handle = el('div', 'slider-handle', '→');
   track.append(fill, handle);
   box.appendChild(track);
-
   const indicator = el('div', 'note', '0%');
   box.appendChild(indicator);
 
-  let dragging = false;
-  let value    = 0;
-
+  let dragging = false, value = 0;
   function setValue(pct) {
     value = Math.max(0, Math.min(100, pct));
     handle.style.left = value + '%';
     fill.style.width  = value + '%';
     indicator.textContent = Math.round(value) + '%';
   }
-
   function pctFromEvent(e) {
     const r = track.getBoundingClientRect();
     return ((e.clientX - r.left) / r.width) * 100;
   }
-
   handle.addEventListener('pointerdown', e => {
-    dragging = true;
-    handle.setPointerCapture(e.pointerId);
-    e.preventDefault();
+    dragging = true; handle.setPointerCapture(e.pointerId); e.preventDefault();
   });
   handle.addEventListener('pointermove', e => { if (dragging) setValue(pctFromEvent(e)); });
-
   function release() {
     if (!dragging) return;
     dragging = false;
@@ -321,7 +269,7 @@ function testSlider(box, done) {
   handle.addEventListener('pointercancel', release);
 }
 
-/* ---- Calcul ---- */
+/* ---- 5. Calcul ---- */
 function testMath(box, done) {
   const op = rand(['+', '-', '×']);
   let a, b, answer;
@@ -333,8 +281,7 @@ function testMath(box, done) {
   box.appendChild(el('div', 'math-q', `${a} ${op} ${b} = ?`));
 
   const inp = el('input', 'text-input');
-  inp.type = 'number';
-  inp.placeholder = 'Votre réponse...';
+  inp.type = 'number'; inp.placeholder = 'Votre réponse...';
   inp.style.textAlign = 'center';
   box.appendChild(inp);
 
@@ -347,33 +294,25 @@ function testMath(box, done) {
   box.appendChild(btn);
 }
 
-/* ---- Ordre des mots ---- */
+/* ---- 6. Ordre des mots ---- */
 function testWords(box, done) {
   const chosen   = rand(WORD_SENTENCES);
   const selected = [];
-
   box.appendChild(el('div', 'grid-instruction', 'Remettez les mots dans le bon ordre :'));
 
   const answerZone = el('div', 'word-zone');
   box.appendChild(answerZone);
-
   const pool = el('div', 'word-pool');
 
   function wordBtn(word, fromPool) {
     const b = el('button', 'choice-btn word-btn', word);
     b.onclick = () => {
-      if (fromPool) {
-        selected.push(word);
-        answerZone.appendChild(wordBtn(word, false));
-      } else {
-        selected.splice(selected.indexOf(word), 1);
-        pool.appendChild(wordBtn(word, true));
-      }
+      if (fromPool) { selected.push(word); answerZone.appendChild(wordBtn(word, false)); }
+      else          { selected.splice(selected.indexOf(word), 1); pool.appendChild(wordBtn(word, true)); }
       b.remove();
     };
     return b;
   }
-
   shuffle(chosen.words).forEach(w => pool.appendChild(wordBtn(w, true)));
   box.appendChild(pool);
 
