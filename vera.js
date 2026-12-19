@@ -174,6 +174,11 @@ function setHeader(title, sub) {
   $('panelSub').textContent   = sub || '';
 }
 
+function setFooter(text) {
+  const foot = $('footText');
+  if (foot) foot.textContent = text;
+}
+
 function clear(fn) {
   const body = $('panelBody');
   body.style.opacity = '0';
