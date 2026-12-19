@@ -2,8 +2,6 @@
    MAIN.JS — Flux : VERA pilote, le moteur exécute les captchas
 ================================================================ */
 
-const $ = id => document.getElementById(id);
-
 /* Une visite de plus */
 store.visits++;
 memory.visits = store.visits;
