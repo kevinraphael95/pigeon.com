@@ -389,6 +389,7 @@ function finalNeutral() {
         ${L.sessionId} : ${Math.random().toString(36).substr(2,12).toUpperCase()}<br>
         ${L.status} : ${L.statusOk}
       </div>`;
+    setTimeout(unlockSite, 1500);   /* ← AJOUTÉ : ouvre le site pigeon après 1,5 s */
   });
 }
 
@@ -410,48 +411,7 @@ function finalPigeon() {
 }
 
 function _showPigeonSite() {
-  /* Remplace tout le panel par le "vrai site" */
-  const main = document.getElementById('mainPanel');
-  main.innerHTML = '';
-  main.style.cssText = 'width:520px;display:flex;flex-direction:column;align-items:center;gap:16px;';
-
-  const title = document.createElement('div');
-  title.style.cssText = 'font-size:11px;font-family:var(--mono);color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;';
-  title.textContent = L.pigeonSite.title;
-  main.appendChild(title);
-
-  const img = document.createElement('img');
-  img.src   = 'pigeon.jpg';
-  img.alt   = 'A pigeon';
-  img.style.cssText = 'width:100%;max-width:480px;border-radius:10px;border:1px solid var(--border);display:block;';
-  main.appendChild(img);
-
-  const sub = document.createElement('div');
-  sub.style.cssText = 'font-size:10px;font-family:var(--mono);color:var(--text3);text-align:center;';
-  sub.textContent = L.pigeonSite.subtitle;
-  main.appendChild(sub);
-
-  const timer = document.createElement('div');
-  timer.style.cssText = 'font-size:12px;font-family:var(--mono);color:var(--text2);text-align:center;';
-  main.appendChild(timer);
-
-  const veraMsg = document.createElement('div');
-  veraMsg.style.cssText = 'font-size:12px;font-family:var(--mono);color:var(--text3);text-align:center;font-style:italic;min-height:20px;';
-  main.appendChild(veraMsg);
-
-  let secs = 0;
-  const veraLines  = L.pigeonSite.vera;
-  let   veraIndex  = 0;
-
-  setInterval(() => {
-    secs++;
-    timer.textContent = L.pigeonSite.timer(secs);
-
-    if (secs === 5)  veraMsg.textContent = veraLines[0];
-    if (secs === 10) veraMsg.textContent = veraLines[1];
-    if (secs === 18) veraMsg.textContent = veraLines[2];
-    if (secs === 28) veraMsg.textContent = veraLines[3];
-  }, 1000);
+  unlockSite();   /* ← REMPLACÉ : ouvre le vrai site pigeon */
 }
 
 /* ================================================================
