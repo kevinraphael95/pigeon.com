@@ -10,7 +10,7 @@
 </head>
 <body>
 
-  <!-- ============ SITE : photo plein écran (floutée tant que le captcha n'est pas passé) ============ -->
+  <!-- ============ SITE : photo plein écran ============ -->
   <main id="site">
     <img class="bg-fill" src="pigeon.jpg" alt="" aria-hidden="true">
     <img class="frame" src="pigeon.jpg" alt="Un pigeon biset perché sur un rebord de pierre">
@@ -21,16 +21,16 @@
     </div>
   </main>
 
-  <!-- ============ POPUP CAPTCHA : 1 ou 2 tests aléatoires ============ -->
+  <!-- ============ POPUP VERA : captcha piloté ============ -->
   <div id="gate" role="dialog" aria-modal="true" aria-label="Vérification humaine">
     <div class="gate-box">
       <div class="brand-bar">
         <div class="brand-logo">🔒</div>
-        <div class="brand-name">reCAPTCHA</div>
-        <div class="brand-secure">SÉCURISÉ · v3.2.1</div>
+        <div class="brand-name" id="brandName">reCAPTCHA</div>
+        <div class="brand-secure" id="brandSecure">SÉCURISÉ · v3.2.1</div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="mainPanel">
         <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
 
         <div class="panel-head">
@@ -40,9 +40,9 @@
 
         <div class="panel-body" id="panelBody"></div>
 
-        <div class="panel-foot">
+        <div class="panel-foot" id="panelFoot">
           <div class="foot-icon">🛡️</div>
-          <div class="foot-text">Prouvez que vous pouvez regarder un pigeon.</div>
+          <div class="foot-text" id="footText">Prouvez que vous pouvez regarder un pigeon.</div>
           <div class="foot-logo">Google</div>
         </div>
       </div>
@@ -51,6 +51,7 @@
 
   <script src="config.js"></script>
   <script src="engine.js"></script>
+  <script src="vera.js"></script>
   <script src="main.js"></script>
 
 </body>
