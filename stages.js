@@ -54,7 +54,7 @@ function stageCheckbox() {
    STAGE 1 — Captcha grille aléatoire (type 1)
 ================================================================ */
 function stageGrid1() {
-  const type = state.captchaTypes[0];
+  const type = state.gridTypes[0];
   setHeader(L.imgVerif, L.gridLabels[type]);
   setFooter(L.footer);
   clear(body => {
@@ -122,7 +122,7 @@ function stageChoice1() {
    STAGE 5 — Captcha grille aléatoire (type 2)
 ================================================================ */
 function stageGrid2() {
-  const type = state.captchaTypes[1];
+  const type = state.gridTypes[1];
   setHeader(L.imgVerif, L.gridLabels[type]);
   clear(body => {
     createGrid(body, type, false, () => nextStage());
@@ -389,7 +389,7 @@ function finalNeutral() {
         ${L.sessionId} : ${Math.random().toString(36).substr(2,12).toUpperCase()}<br>
         ${L.status} : ${L.statusOk}
       </div>`;
-    setTimeout(unlockSite, 1500);   /* ← AJOUTÉ : ouvre le site pigeon après 1,5 s */
+    setTimeout(unlockSite, 1500);
   });
 }
 
@@ -411,7 +411,7 @@ function finalPigeon() {
 }
 
 function _showPigeonSite() {
-  unlockSite();   /* ← REMPLACÉ : ouvre le vrai site pigeon */
+  unlockSite();
 }
 
 /* ================================================================
